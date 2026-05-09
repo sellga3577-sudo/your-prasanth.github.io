@@ -3,257 +3,224 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HR Dashboard - Employee Management</title>
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <title>Dashboard - Member Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.1/css/dataTables.bootstrap5.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+    <style>
+        body { background: #f0f2f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .dashboard-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 10px; margin-bottom: 25px; }
+        .card-custom { border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .btn-submit { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; color: white; }
+        .status-badge { padding: 5px 10px; border-radius: 5px; font-size: 12px; font-weight: bold; }
+        .status-joined { background: #28a745; color: white; }
+        .status-drop { background: #dc3545; color: white; }
+        .status-pending { background: #ffc107; color: #333; }
+        h1, h2, h3 { margin-bottom: 0; }
+        .table-responsive { max-height: 500px; overflow-y: auto; }
+    </style>
 </head>
 <body>
-    <div class="container">
-        <!-- Sidebar Navigation -->
-        <aside class="sidebar">
-            <div class="logo">
-                <i class="fas fa-users"></i>
-                <span>HR Portal</span>
+    <div class="container-fluid px-4 py-3">
+        <div class="dashboard-header">
+            <h1>📊 Member Management Dashboard</h1>
+            <p>Manage members, track status, and export reports</p>
+        </div>
+
+        <div class="row">
+            <!-- Input Form -->
+            <div class="col-lg-4">
+                <div class="card card-custom">
+                    <div class="card-header bg-white">
+                        <h4>➕ Add New Member</h4>
+                    </div>
+                    <div class="card-body">
+                        <form id="memberForm">
+                            <div class="mb-3">
+                                <label class="form-label">Full Name *</label>
+                                <input type="text" class="form-control" id="name" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Date of Joining *</label>
+                                <input type="date" class="form-control" id="join_date" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Phone Number *</label>
+                                <input type="tel" class="form-control" id="phone" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Email *</label>
+                                <input type="email" class="form-control" id="email" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">IR Raised Amount ($) *</label>
+                                <input type="number" step="0.01" class="form-control" id="ir_amount" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Status *</label>
+                                <select class="form-control" id="status" required>
+                                    <option value="">Select Status</option>
+                                    <option value="joined">✅ Joined</option>
+                                    <option value="drop">❌ Drop</option>
+                                    <option value="pending">⏳ Pending</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-submit w-100">💾 Save Member Data</button>
+                        </form>
+                    </div>
+                </div>
             </div>
-            <nav class="nav-menu">
-                <a href="#dashboard" class="nav-item active" data-page="dashboard">
-                    <i class="fas fa-chart-line"></i>
-                    <span>Dashboard</span>
-                </a>
-                <a href="#employees" class="nav-item" data-page="employees">
-                    <i class="fas fa-user-tie"></i>
-                    <span>Employees</span>
-                </a>
-                <a href="#reports" class="nav-item" data-page="reports">
-                    <i class="fas fa-file-alt"></i>
-                    <span>Reports</span>
-                </a>
-            </nav>
-        </aside>
 
-        <!-- Main Content -->
-        <main class="main-content">
-            <!-- Top Header -->
-            <header class="top-header">
-                <div class="header-title">
-                    <h2 id="pageTitle">Dashboard</h2>
-                </div>
-                <div class="header-actions">
-                    <div class="user-profile">
-                        <i class="fas fa-user-circle"></i>
-                        <span>HR Admin</span>
+            <!-- Data Table -->
+            <div class="col-lg-8">
+                <div class="card card-custom">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <h4>📋 Members List</h4>
+                        <div>
+                            <button class="btn btn-success btn-sm me-2" id="exportExcelBtn">📊 Export Excel</button>
+                            <button class="btn btn-danger btn-sm" id="exportWordBtn">📄 Export Word</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table id="membersTable" class="table table-striped table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th><th>Name</th><th>Date of Joining</th><th>Phone</th>
+                                        <th>Email</th><th>IR Amount ($)</th><th>Status</th><th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tableBody"></tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
-            </header>
-
-            <!-- Page Content -->
-            <div class="page-content">
-                <!-- Dashboard Page -->
-                <section id="dashboard" class="page active">
-                    <div class="section-header">
-                        <h1>Dashboard Overview</h1>
-                    </div>
-                    
-                    <!-- Statistics Cards -->
-                    <div class="stats-grid">
-                        <div class="stat-card">
-                            <div class="stat-icon" style="background-color: #3498db;">
-                                <i class="fas fa-users"></i>
-                            </div>
-                            <div class="stat-info">
-                                <h3>Total Employees</h3>
-                                <p class="stat-value" id="totalEmployees">0</p>
-                            </div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-icon" style="background-color: #2ecc71;">
-                                <i class="fas fa-check-circle"></i>
-                            </div>
-                            <div class="stat-info">
-                                <h3>Active Employees</h3>
-                                <p class="stat-value" id="activeEmployees">0</p>
-                            </div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-icon" style="background-color: #e74c3c;">
-                                <i class="fas fa-times-circle"></i>
-                            </div>
-                            <div class="stat-info">
-                                <h3>Dropped</h3>
-                                <p class="stat-value" id="droppedEmployees">0</p>
-                            </div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-icon" style="background-color: #f39c12;">
-                                <i class="fas fa-hourglass-half"></i>
-                            </div>
-                            <div class="stat-info">
-                                <h3>Pending</h3>
-                                <p class="stat-value" id="pendingEmployees">0</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Charts Section -->
-                    <div class="charts-section">
-                        <div class="chart-card">
-                            <h3>Status Distribution</h3>
-                            <canvas id="statusChart"></canvas>
-                        </div>
-                        <div class="chart-card">
-                            <h3>IR Amount Distribution</h3>
-                            <canvas id="irChart"></canvas>
-                        </div>
-                    </div>
-                    
-                    <div class="charts-section">
-                        <div class="chart-card full-width">
-                            <h3>IR Amount Trend</h3>
-                            <canvas id="trendChart"></canvas>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Employees Page -->
-                <section id="employees" class="page">
-                    <div class="section-header">
-                        <h1>Employee Management</h1>
-                        <div class="header-controls">
-                            <button class="btn-primary" id="addEmployeeBtn">
-                                <i class="fas fa-plus"></i> Add Employee
-                            </button>
-                            <button class="btn-secondary" id="importExcelBtn">
-                                <i class="fas fa-upload"></i> Import Excel
-                            </button>
-                            <button class="btn-secondary" id="exportExcelBtn">
-                                <i class="fas fa-download"></i> Export Excel
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Hidden file input for Excel -->
-                    <input type="file" id="excelFile" accept=".xlsx" style="display: none;">
-
-                    <!-- Employees Table -->
-                    <div class="table-container">
-                        <table class="employees-table">
-                            <thead>
-                                <tr>
-                                    <th>S. No.</th>
-                                    <th>Date</th>
-                                    <th>Name</th>
-                                    <th>Phone No.</th>
-                                    <th>Email</th>
-                                    <th>IR Amount</th>
-                                    <th>Joined</th>
-                                    <th>Status</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="employeeTableBody">
-                                <tr>
-                                    <td colspan="9" class="no-data">No employees added yet. Click "Add Employee" to get started.</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-
-                <!-- Reports Page -->
-                <section id="reports" class="page">
-                    <div class="section-header">
-                        <h1>Reports</h1>
-                    </div>
-                    <div class="reports-grid">
-                        <div class="report-card">
-                            <i class="fas fa-users"></i>
-                            <h3>Employee Report</h3>
-                            <p>Generate a complete report of all employees</p>
-                            <button class="btn-secondary" id="employeeReportBtn">Generate</button>
-                        </div>
-                        <div class="report-card">
-                            <i class="fas fa-pie-chart"></i>
-                            <h3>Status Summary</h3>
-                            <p>Employee status distribution report</p>
-                            <button class="btn-secondary" id="statusReportBtn">Generate</button>
-                        </div>
-                        <div class="report-card">
-                            <i class="fas fa-money-bill"></i>
-                            <h3>IR Amount Report</h3>
-                            <p>IR amount summary and breakdown</p>
-                            <button class="btn-secondary" id="irReportBtn">Generate</button>
-                        </div>
-                    </div>
-                </section>
             </div>
-        </main>
-    </div>
-
-    <!-- Add/Edit Employee Modal -->
-    <div id="employeeModal" class="modal">
-        <div class="modal-content">
-            <span class="close">&times;</span>
-            <h2 id="modalTitle">Add Employee</h2>
-            <form id="employeeForm">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>S. No.</label>
-                        <input type="text" id="sno" disabled>
-                    </div>
-                    <div class="form-group">
-                        <label>Date *</label>
-                        <input type="date" id="date" required>
-                    </div>
-                </div>
-                
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Name *</label>
-                        <input type="text" id="name" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Phone No. *</label>
-                        <input type="tel" id="phone" pattern="[0-9]{10}" placeholder="10 digits" required>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Email *</label>
-                        <input type="email" id="email" required>
-                    </div>
-                    <div class="form-group">
-                        <label>IR Amount (₹) *</label>
-                        <input type="number" id="irAmount" min="0" step="0.01" required>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Joined Date *</label>
-                        <input type="date" id="joined" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Status *</label>
-                        <select id="status" required>
-                            <option value="">Select Status</option>
-                            <option value="Active">Active</option>
-                            <option value="Dropped">Dropped</option>
-                            <option value="Pending">Pending</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-actions">
-                    <button type="button" class="btn-secondary" id="cancelBtn">Cancel</button>
-                    <button type="submit" class="btn-primary">Save Employee</button>
-                </div>
-            </form>
         </div>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.min.js"></script>
-    <script src="script.js"></script>
+    <script>
+        let members = [];
+
+        // Load data from localStorage
+        function loadData() {
+            const saved = localStorage.getItem('membersData');
+            if(saved) {
+                members = JSON.parse(saved);
+                renderTable();
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('membersData', JSON.stringify(members));
+        }
+
+        // Render table
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            members.forEach((member, index) => {
+                const row = tbody.insertRow();
+                row.insertCell(0).innerHTML = index + 1;
+                row.insertCell(1).innerHTML = member.name;
+                row.insertCell(2).innerHTML = member.join_date;
+                row.insertCell(3).innerHTML = member.phone;
+                row.insertCell(4).innerHTML = member.email;
+                row.insertCell(5).innerHTML = `$${member.ir_amount}`;
+                row.insertCell(6).innerHTML = `<span class="status-badge status-${member.status}">${member.status.toUpperCase()}</span>`;
+                row.insertCell(7).innerHTML = `<button class="btn btn-danger btn-sm" onclick="deleteMember(${index})">🗑️ Delete</button>`;
+            });
+        }
+
+        // Add new member
+        document.getElementById('memberForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const newMember = {
+                name: document.getElementById('name').value,
+                join_date: document.getElementById('join_date').value,
+                phone: document.getElementById('phone').value,
+                email: document.getElementById('email').value,
+                ir_amount: document.getElementById('ir_amount').value,
+                status: document.getElementById('status').value
+            };
+            members.push(newMember);
+            saveData();
+            renderTable();
+            this.reset();
+            alert('✅ Member added successfully!');
+        });
+
+        // Delete member
+        function deleteMember(index) {
+            if(confirm('Are you sure you want to delete this member?')) {
+                members.splice(index, 1);
+                saveData();
+                renderTable();
+                alert('🗑️ Member deleted successfully!');
+            }
+        }
+
+        // Export to Excel
+        document.getElementById('exportExcelBtn').addEventListener('click', function() {
+            const data = members.map((m, idx) => ({
+                'ID': idx + 1,
+                'Name': m.name,
+                'Date of Joining': m.join_date,
+                'Phone': m.phone,
+                'Email': m.email,
+                'IR Amount ($)': m.ir_amount,
+                'Status': m.status.toUpperCase()
+            }));
+            const ws = XLSX.utils.json_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Members');
+            XLSX.writeFile(wb, `members_report_${new Date().toISOString().slice(0,19)}.xlsx`);
+        });
+
+        // Export to Word
+        document.getElementById('exportWordBtn').addEventListener('click', function() {
+            let htmlContent = `
+            <html>
+            <head>
+                <title>Members Report</title>
+                <style>
+                    body { font-family: Arial, sans-serif; margin: 40px; }
+                    h1 { color: #667eea; }
+                    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+                    th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+                    th { background-color: #667eea; color: white; }
+                    .status-joined { color: green; }
+                    .status-drop { color: red; }
+                    .status-pending { color: orange; }
+                </style>
+            </head>
+            <body>
+                <h1>📊 Members Management Report</h1>
+                <p>Generated on: ${new Date().toLocaleString()}</p>
+                <p>Total Members: ${members.length}</p>
+                <table>
+                    <thead>
+                        <tr><th>ID</th><th>Name</th><th>Date of Joining</th><th>Phone</th><th>Email</th><th>IR Amount ($)</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>`;
+            
+            members.forEach((m, idx) => {
+                htmlContent += `<tr>
+                    <td>${idx+1}</td><td>${m.name}</td><td>${m.join_date}</td>
+                    <td>${m.phone}</td><td>${m.email}</td><td>$${m.ir_amount}</td>
+                    <td class="status-${m.status}">${m.status.toUpperCase()}</td>
+                </tr>`;
+            });
+            
+            htmlContent += `</tbody></table></body></html>`;
+            const blob = new Blob([htmlContent], { type: 'application/msword' });
+            saveAs(blob, `members_report_${new Date().toISOString().slice(0,19)}.doc`);
+        });
+
+        // Initialize
+        loadData();
+    </script>
 </body>
 </html>
