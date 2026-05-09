@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HR Dashboard</title>
+    <title>HR Dashboard - Employee Management</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
@@ -24,25 +24,9 @@
                     <i class="fas fa-user-tie"></i>
                     <span>Employees</span>
                 </a>
-                <a href="#attendance" class="nav-item" data-page="attendance">
-                    <i class="fas fa-clock"></i>
-                    <span>Attendance</span>
-                </a>
-                <a href="#leave" class="nav-item" data-page="leave">
-                    <i class="fas fa-calendar"></i>
-                    <span>Leave Management</span>
-                </a>
-                <a href="#payroll" class="nav-item" data-page="payroll">
-                    <i class="fas fa-money-bill"></i>
-                    <span>Payroll</span>
-                </a>
                 <a href="#reports" class="nav-item" data-page="reports">
                     <i class="fas fa-file-alt"></i>
                     <span>Reports</span>
-                </a>
-                <a href="#settings" class="nav-item" data-page="settings">
-                    <i class="fas fa-cog"></i>
-                    <span>Settings</span>
                 </a>
             </nav>
         </aside>
@@ -51,22 +35,13 @@
         <main class="main-content">
             <!-- Top Header -->
             <header class="top-header">
-                <div class="search-bar">
-                    <i class="fas fa-search"></i>
-                    <input type="text" placeholder="Search employees, departments...">
+                <div class="header-title">
+                    <h2 id="pageTitle">Dashboard</h2>
                 </div>
                 <div class="header-actions">
-                    <button class="btn-icon" title="Notifications">
-                        <i class="fas fa-bell"></i>
-                        <span class="badge">3</span>
-                    </button>
-                    <button class="btn-icon" title="Messages">
-                        <i class="fas fa-envelope"></i>
-                        <span class="badge">5</span>
-                    </button>
                     <div class="user-profile">
-                        <img src="https://via.placeholder.com/40" alt="User">
-                        <span>Admin User</span>
+                        <i class="fas fa-user-circle"></i>
+                        <span>HR Admin</span>
                     </div>
                 </div>
             </header>
@@ -75,7 +50,11 @@
             <div class="page-content">
                 <!-- Dashboard Page -->
                 <section id="dashboard" class="page active">
-                    <h1>Dashboard</h1>
+                    <div class="section-header">
+                        <h1>Dashboard Overview</h1>
+                    </div>
+                    
+                    <!-- Statistics Cards -->
                     <div class="stats-grid">
                         <div class="stat-card">
                             <div class="stat-icon" style="background-color: #3498db;">
@@ -83,7 +62,7 @@
                             </div>
                             <div class="stat-info">
                                 <h3>Total Employees</h3>
-                                <p class="stat-value">150</p>
+                                <p class="stat-value" id="totalEmployees">0</p>
                             </div>
                         </div>
                         <div class="stat-card">
@@ -91,8 +70,8 @@
                                 <i class="fas fa-check-circle"></i>
                             </div>
                             <div class="stat-info">
-                                <h3>Present Today</h3>
-                                <p class="stat-value">145</p>
+                                <h3>Active Employees</h3>
+                                <p class="stat-value" id="activeEmployees">0</p>
                             </div>
                         </div>
                         <div class="stat-card">
@@ -100,8 +79,8 @@
                                 <i class="fas fa-times-circle"></i>
                             </div>
                             <div class="stat-info">
-                                <h3>Absent Today</h3>
-                                <p class="stat-value">5</p>
+                                <h3>Dropped</h3>
+                                <p class="stat-value" id="droppedEmployees">0</p>
                             </div>
                         </div>
                         <div class="stat-card">
@@ -109,8 +88,8 @@
                                 <i class="fas fa-hourglass-half"></i>
                             </div>
                             <div class="stat-info">
-                                <h3>On Leave</h3>
-                                <p class="stat-value">12</p>
+                                <h3>Pending</h3>
+                                <p class="stat-value" id="pendingEmployees">0</p>
                             </div>
                         </div>
                     </div>
@@ -118,284 +97,91 @@
                     <!-- Charts Section -->
                     <div class="charts-section">
                         <div class="chart-card">
-                            <h3>Department Distribution</h3>
-                            <canvas id="departmentChart"></canvas>
+                            <h3>Status Distribution</h3>
+                            <canvas id="statusChart"></canvas>
                         </div>
                         <div class="chart-card">
-                            <h3>Attendance Trend</h3>
-                            <canvas id="attendanceChart"></canvas>
+                            <h3>IR Amount Distribution</h3>
+                            <canvas id="irChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="charts-section">
+                        <div class="chart-card full-width">
+                            <h3>IR Amount Trend</h3>
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Employees Page -->
+                <section id="employees" class="page">
+                    <div class="section-header">
+                        <h1>Employee Management</h1>
+                        <div class="header-controls">
+                            <button class="btn-primary" id="addEmployeeBtn">
+                                <i class="fas fa-plus"></i> Add Employee
+                            </button>
+                            <button class="btn-secondary" id="importExcelBtn">
+                                <i class="fas fa-upload"></i> Import Excel
+                            </button>
+                            <button class="btn-secondary" id="exportExcelBtn">
+                                <i class="fas fa-download"></i> Export Excel
+                            </button>
                         </div>
                     </div>
 
-                    <!-- Recent Activity -->
-                    <div class="activity-section">
-                        <h3>Recent Activities</h3>
-                        <table class="activity-table">
+                    <!-- Hidden file input for Excel -->
+                    <input type="file" id="excelFile" accept=".xlsx" style="display: none;">
+
+                    <!-- Employees Table -->
+                    <div class="table-container">
+                        <table class="employees-table">
                             <thead>
                                 <tr>
-                                    <th>Employee</th>
-                                    <th>Activity</th>
+                                    <th>S. No.</th>
                                     <th>Date</th>
+                                    <th>Name</th>
+                                    <th>Phone No.</th>
+                                    <th>Email</th>
+                                    <th>IR Amount</th>
+                                    <th>Joined</th>
                                     <th>Status</th>
+                                    <th>Actions</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody id="employeeTableBody">
                                 <tr>
-                                    <td>John Doe</td>
-                                    <td>Leave Request</td>
-                                    <td>2026-05-09</td>
-                                    <td><span class="badge-status pending">Pending</span></td>
-                                </tr>
-                                <tr>
-                                    <td>Jane Smith</td>
-                                    <td>Overtime Approval</td>
-                                    <td>2026-05-08</td>
-                                    <td><span class="badge-status approved">Approved</span></td>
-                                </tr>
-                                <tr>
-                                    <td>Mike Johnson</td>
-                                    <td>Document Upload</td>
-                                    <td>2026-05-07</td>
-                                    <td><span class="badge-status completed">Completed</span></td>
+                                    <td colspan="9" class="no-data">No employees added yet. Click "Add Employee" to get started.</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
                 </section>
 
-                <!-- Employees Page -->
-                <section id="employees" class="page">
-                    <h1>Employees</h1>
-                    <div class="section-header">
-                        <button class="btn-primary"><i class="fas fa-plus"></i> Add Employee</button>
-                    </div>
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Name</th>
-                                <th>Department</th>
-                                <th>Position</th>
-                                <th>Email</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>EMP001</td>
-                                <td>John Doe</td>
-                                <td>IT</td>
-                                <td>Software Engineer</td>
-                                <td>john@example.com</td>
-                                <td>
-                                    <button class="btn-sm btn-edit"><i class="fas fa-edit"></i></button>
-                                    <button class="btn-sm btn-delete"><i class="fas fa-trash"></i></button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>EMP002</td>
-                                <td>Jane Smith</td>
-                                <td>HR</td>
-                                <td>HR Manager</td>
-                                <td>jane@example.com</td>
-                                <td>
-                                    <button class="btn-sm btn-edit"><i class="fas fa-edit"></i></button>
-                                    <button class="btn-sm btn-delete"><i class="fas fa-trash"></i></button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>EMP003</td>
-                                <td>Mike Johnson</td>
-                                <td>Finance</td>
-                                <td>Accountant</td>
-                                <td>mike@example.com</td>
-                                <td>
-                                    <button class="btn-sm btn-edit"><i class="fas fa-edit"></i></button>
-                                    <button class="btn-sm btn-delete"><i class="fas fa-trash"></i></button>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </section>
-
-                <!-- Attendance Page -->
-                <section id="attendance" class="page">
-                    <h1>Attendance</h1>
-                    <div class="filter-section">
-                        <input type="date" id="attendanceDate" value="2026-05-09">
-                        <button class="btn-primary">View Report</button>
-                    </div>
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>Employee</th>
-                                <th>Check In</th>
-                                <th>Check Out</th>
-                                <th>Hours</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>John Doe</td>
-                                <td>09:00 AM</td>
-                                <td>05:30 PM</td>
-                                <td>8.5</td>
-                                <td><span class="badge-status completed">Present</span></td>
-                            </tr>
-                            <tr>
-                                <td>Jane Smith</td>
-                                <td>09:15 AM</td>
-                                <td>06:00 PM</td>
-                                <td>8.75</td>
-                                <td><span class="badge-status completed">Present</span></td>
-                            </tr>
-                            <tr>
-                                <td>Mike Johnson</td>
-                                <td>-</td>
-                                <td>-</td>
-                                <td>0</td>
-                                <td><span class="badge-status pending">Absent</span></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </section>
-
-                <!-- Leave Management Page -->
-                <section id="leave" class="page">
-                    <h1>Leave Management</h1>
-                    <div class="section-header">
-                        <button class="btn-primary"><i class="fas fa-plus"></i> Apply Leave</button>
-                    </div>
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>Employee</th>
-                                <th>Leave Type</th>
-                                <th>From Date</th>
-                                <th>To Date</th>
-                                <th>Days</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>John Doe</td>
-                                <td>Sick Leave</td>
-                                <td>2026-05-10</td>
-                                <td>2026-05-12</td>
-                                <td>3</td>
-                                <td><span class="badge-status pending">Pending</span></td>
-                            </tr>
-                            <tr>
-                                <td>Jane Smith</td>
-                                <td>Annual Leave</td>
-                                <td>2026-05-15</td>
-                                <td>2026-05-22</td>
-                                <td>8</td>
-                                <td><span class="badge-status approved">Approved</span></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </section>
-
-                <!-- Payroll Page -->
-                <section id="payroll" class="page">
-                    <h1>Payroll</h1>
-                    <div class="filter-section">
-                        <select id="payrollMonth">
-                            <option>May 2026</option>
-                            <option>April 2026</option>
-                            <option>March 2026</option>
-                        </select>
-                        <button class="btn-primary">Generate Payslips</button>
-                    </div>
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>Employee</th>
-                                <th>Basic Salary</th>
-                                <th>Allowances</th>
-                                <th>Deductions</th>
-                                <th>Net Salary</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>John Doe</td>
-                                <td>$5,000</td>
-                                <td>$500</td>
-                                <td>$600</td>
-                                <td>$4,900</td>
-                                <td><button class="btn-sm btn-view"><i class="fas fa-eye"></i></button></td>
-                            </tr>
-                            <tr>
-                                <td>Jane Smith</td>
-                                <td>$6,000</td>
-                                <td>$800</td>
-                                <td>$750</td>
-                                <td>$6,050</td>
-                                <td><button class="btn-sm btn-view"><i class="fas fa-eye"></i></button></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </section>
-
                 <!-- Reports Page -->
                 <section id="reports" class="page">
-                    <h1>Reports</h1>
+                    <div class="section-header">
+                        <h1>Reports</h1>
+                    </div>
                     <div class="reports-grid">
                         <div class="report-card">
-                            <i class="fas fa-file-pdf"></i>
-                            <h3>Attendance Report</h3>
-                            <button class="btn-secondary">Download</button>
+                            <i class="fas fa-users"></i>
+                            <h3>Employee Report</h3>
+                            <p>Generate a complete report of all employees</p>
+                            <button class="btn-secondary" id="employeeReportBtn">Generate</button>
                         </div>
                         <div class="report-card">
-                            <i class="fas fa-file-pdf"></i>
-                            <h3>Payroll Report</h3>
-                            <button class="btn-secondary">Download</button>
+                            <i class="fas fa-pie-chart"></i>
+                            <h3>Status Summary</h3>
+                            <p>Employee status distribution report</p>
+                            <button class="btn-secondary" id="statusReportBtn">Generate</button>
                         </div>
                         <div class="report-card">
-                            <i class="fas fa-file-pdf"></i>
-                            <h3>Leave Report</h3>
-                            <button class="btn-secondary">Download</button>
-                        </div>
-                        <div class="report-card">
-                            <i class="fas fa-file-pdf"></i>
-                            <h3>Performance Report</h3>
-                            <button class="btn-secondary">Download</button>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Settings Page -->
-                <section id="settings" class="page">
-                    <h1>Settings</h1>
-                    <div class="settings-section">
-                        <h3>General Settings</h3>
-                        <div class="setting-item">
-                            <label>Company Name</label>
-                            <input type="text" value="Your Company" class="form-control">
-                        </div>
-                        <div class="setting-item">
-                            <label>Admin Email</label>
-                            <input type="email" value="admin@example.com" class="form-control">
-                        </div>
-                        <button class="btn-primary">Save Changes</button>
-                    </div>
-                    <div class="settings-section">
-                        <h3>System Settings</h3>
-                        <div class="setting-item">
-                            <label>Enable Notifications</label>
-                            <input type="checkbox" checked class="form-checkbox">
-                        </div>
-                        <div class="setting-item">
-                            <label>Theme</label>
-                            <select class="form-control">
-                                <option>Light</option>
-                                <option>Dark</option>
-                            </select>
+                            <i class="fas fa-money-bill"></i>
+                            <h3>IR Amount Report</h3>
+                            <p>IR amount summary and breakdown</p>
+                            <button class="btn-secondary" id="irReportBtn">Generate</button>
                         </div>
                     </div>
                 </section>
@@ -403,7 +189,71 @@
         </main>
     </div>
 
+    <!-- Add/Edit Employee Modal -->
+    <div id="employeeModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="modalTitle">Add Employee</h2>
+            <form id="employeeForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>S. No.</label>
+                        <input type="text" id="sno" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label>Date *</label>
+                        <input type="date" id="date" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Name *</label>
+                        <input type="text" id="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone No. *</label>
+                        <input type="tel" id="phone" pattern="[0-9]{10}" placeholder="10 digits" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Email *</label>
+                        <input type="email" id="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>IR Amount (₹) *</label>
+                        <input type="number" id="irAmount" min="0" step="0.01" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Joined Date *</label>
+                        <input type="date" id="joined" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Status *</label>
+                        <select id="status" required>
+                            <option value="">Select Status</option>
+                            <option value="Active">Active</option>
+                            <option value="Dropped">Dropped</option>
+                            <option value="Pending">Pending</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" id="cancelBtn">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Employee</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.min.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
