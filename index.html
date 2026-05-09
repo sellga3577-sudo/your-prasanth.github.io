@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-users"></i>
+                <span>HR Portal</span>
+            </div>
+            <nav class="nav-menu">
+                <a href="#dashboard" class="nav-item active" data-page="dashboard">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#employees" class="nav-item" data-page="employees">
+                    <i class="fas fa-user-tie"></i>
+                    <span>Employees</span>
+                </a>
+                <a href="#attendance" class="nav-item" data-page="attendance">
+                    <i class="fas fa-clock"></i>
+                    <span>Attendance</span>
+                </a>
+                <a href="#leave" class="nav-item" data-page="leave">
+                    <i class="fas fa-calendar"></i>
+                    <span>Leave Management</span>
+                </a>
+                <a href="#payroll" class="nav-item" data-page="payroll">
+                    <i class="fas fa-money-bill"></i>
+                    <span>Payroll</span>
+                </a>
+                <a href="#reports" class="nav-item" data-page="reports">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Reports</span>
+                </a>
+                <a href="#settings" class="nav-item" data-page="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search employees, departments...">
+                </div>
+                <div class="header-actions">
+                    <button class="btn-icon" title="Notifications">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge">3</span>
+                    </button>
+                    <button class="btn-icon" title="Messages">
+                        <i class="fas fa-envelope"></i>
+                        <span class="badge">5</span>
+                    </button>
+                    <div class="user-profile">
+                        <img src="https://via.placeholder.com/40" alt="User">
+                        <span>Admin User</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <!-- Dashboard Page -->
+                <section id="dashboard" class="page active">
+                    <h1>Dashboard</h1>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background-color: #3498db;">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Total Employees</h3>
+                                <p class="stat-value">150</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background-color: #2ecc71;">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Present Today</h3>
+                                <p class="stat-value">145</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background-color: #e74c3c;">
+                                <i class="fas fa-times-circle"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Absent Today</h3>
+                                <p class="stat-value">5</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background-color: #f39c12;">
+                                <i class="fas fa-hourglass-half"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>On Leave</h3>
+                                <p class="stat-value">12</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="charts-section">
+                        <div class="chart-card">
+                            <h3>Department Distribution</h3>
+                            <canvas id="departmentChart"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <h3>Attendance Trend</h3>
+                            <canvas id="attendanceChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="activity-section">
+                        <h3>Recent Activities</h3>
+                        <table class="activity-table">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Activity</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>John Doe</td>
+                                    <td>Leave Request</td>
+                                    <td>2026-05-09</td>
+                                    <td><span class="badge-status pending">Pending</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Jane Smith</td>
+                                    <td>Overtime Approval</td>
+                                    <td>2026-05-08</td>
+                                    <td><span class="badge-status approved">Approved</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Mike Johnson</td>
+                                    <td>Document Upload</td>
+                                    <td>2026-05-07</td>
+                                    <td><span class="badge-status completed">Completed</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Employees Page -->
+                <section id="employees" class="page">
+                    <h1>Employees</h1>
+                    <div class="section-header">
+                        <button class="btn-primary"><i class="fas fa-plus"></i> Add Employee</button>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Department</th>
+                                <th>Position</th>
+                                <th>Email</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>EMP001</td>
+                                <td>John Doe</td>
+                                <td>IT</td>
+                                <td>Software Engineer</td>
+                                <td>john@example.com</td>
+                                <td>
+                                    <button class="btn-sm btn-edit"><i class="fas fa-edit"></i></button>
+                                    <button class="btn-sm btn-delete"><i class="fas fa-trash"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>EMP002</td>
+                                <td>Jane Smith</td>
+                                <td>HR</td>
+                                <td>HR Manager</td>
+                                <td>jane@example.com</td>
+                                <td>
+                                    <button class="btn-sm btn-edit"><i class="fas fa-edit"></i></button>
+                                    <button class="btn-sm btn-delete"><i class="fas fa-trash"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>EMP003</td>
+                                <td>Mike Johnson</td>
+                                <td>Finance</td>
+                                <td>Accountant</td>
+                                <td>mike@example.com</td>
+                                <td>
+                                    <button class="btn-sm btn-edit"><i class="fas fa-edit"></i></button>
+                                    <button class="btn-sm btn-delete"><i class="fas fa-trash"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <!-- Attendance Page -->
+                <section id="attendance" class="page">
+                    <h1>Attendance</h1>
+                    <div class="filter-section">
+                        <input type="date" id="attendanceDate" value="2026-05-09">
+                        <button class="btn-primary">View Report</button>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Check In</th>
+                                <th>Check Out</th>
+                                <th>Hours</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>John Doe</td>
+                                <td>09:00 AM</td>
+                                <td>05:30 PM</td>
+                                <td>8.5</td>
+                                <td><span class="badge-status completed">Present</span></td>
+                            </tr>
+                            <tr>
+                                <td>Jane Smith</td>
+                                <td>09:15 AM</td>
+                                <td>06:00 PM</td>
+                                <td>8.75</td>
+                                <td><span class="badge-status completed">Present</span></td>
+                            </tr>
+                            <tr>
+                                <td>Mike Johnson</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>0</td>
+                                <td><span class="badge-status pending">Absent</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <!-- Leave Management Page -->
+                <section id="leave" class="page">
+                    <h1>Leave Management</h1>
+                    <div class="section-header">
+                        <button class="btn-primary"><i class="fas fa-plus"></i> Apply Leave</button>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Leave Type</th>
+                                <th>From Date</th>
+                                <th>To Date</th>
+                                <th>Days</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>John Doe</td>
+                                <td>Sick Leave</td>
+                                <td>2026-05-10</td>
+                                <td>2026-05-12</td>
+                                <td>3</td>
+                                <td><span class="badge-status pending">Pending</span></td>
+                            </tr>
+                            <tr>
+                                <td>Jane Smith</td>
+                                <td>Annual Leave</td>
+                                <td>2026-05-15</td>
+                                <td>2026-05-22</td>
+                                <td>8</td>
+                                <td><span class="badge-status approved">Approved</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <!-- Payroll Page -->
+                <section id="payroll" class="page">
+                    <h1>Payroll</h1>
+                    <div class="filter-section">
+                        <select id="payrollMonth">
+                            <option>May 2026</option>
+                            <option>April 2026</option>
+                            <option>March 2026</option>
+                        </select>
+                        <button class="btn-primary">Generate Payslips</button>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Basic Salary</th>
+                                <th>Allowances</th>
+                                <th>Deductions</th>
+                                <th>Net Salary</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>John Doe</td>
+                                <td>$5,000</td>
+                                <td>$500</td>
+                                <td>$600</td>
+                                <td>$4,900</td>
+                                <td><button class="btn-sm btn-view"><i class="fas fa-eye"></i></button></td>
+                            </tr>
+                            <tr>
+                                <td>Jane Smith</td>
+                                <td>$6,000</td>
+                                <td>$800</td>
+                                <td>$750</td>
+                                <td>$6,050</td>
+                                <td><button class="btn-sm btn-view"><i class="fas fa-eye"></i></button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <!-- Reports Page -->
+                <section id="reports" class="page">
+                    <h1>Reports</h1>
+                    <div class="reports-grid">
+                        <div class="report-card">
+                            <i class="fas fa-file-pdf"></i>
+                            <h3>Attendance Report</h3>
+                            <button class="btn-secondary">Download</button>
+                        </div>
+                        <div class="report-card">
+                            <i class="fas fa-file-pdf"></i>
+                            <h3>Payroll Report</h3>
+                            <button class="btn-secondary">Download</button>
+                        </div>
+                        <div class="report-card">
+                            <i class="fas fa-file-pdf"></i>
+                            <h3>Leave Report</h3>
+                            <button class="btn-secondary">Download</button>
+                        </div>
+                        <div class="report-card">
+                            <i class="fas fa-file-pdf"></i>
+                            <h3>Performance Report</h3>
+                            <button class="btn-secondary">Download</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Settings Page -->
+                <section id="settings" class="page">
+                    <h1>Settings</h1>
+                    <div class="settings-section">
+                        <h3>General Settings</h3>
+                        <div class="setting-item">
+                            <label>Company Name</label>
+                            <input type="text" value="Your Company" class="form-control">
+                        </div>
+                        <div class="setting-item">
+                            <label>Admin Email</label>
+                            <input type="email" value="admin@example.com" class="form-control">
+                        </div>
+                        <button class="btn-primary">Save Changes</button>
+                    </div>
+                    <div class="settings-section">
+                        <h3>System Settings</h3>
+                        <div class="setting-item">
+                            <label>Enable Notifications</label>
+                            <input type="checkbox" checked class="form-checkbox">
+                        </div>
+                        <div class="setting-item">
+                            <label>Theme</label>
+                            <select class="form-control">
+                                <option>Light</option>
+                                <option>Dark</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
